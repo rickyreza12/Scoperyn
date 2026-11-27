@@ -143,6 +143,8 @@ fn invalid_arguments_do_not_mutate_or_spend_budget() {
     g.set_budget("agent", "record.update", 1).unwrap();
     for args in [
         json!({"field":"status","value":"disabled","allowed":true}),
+        json!({"field":"status","value":"disabled"}),
+        json!({"field":"status","value":"active"}),
         json!({"field":"owner","value":"other"}),
         json!([]),
         json!({"field":"status"}),

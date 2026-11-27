@@ -222,11 +222,7 @@ fn validate_args(request: &ToolRequest) -> bool {
                     && a.body.len() <= 1000
             }),
         "record.update" => serde_json::from_value::<UpdateArguments>(request.arguments.clone())
-            .is_ok_and(|a| {
-                matches!(a.field.as_str(), "status" | "note")
-                    && !a.value.trim().is_empty()
-                    && a.value.len() <= 256
-            }),
+            .is_ok_and(|a| a.field == "note" && !a.value.trim().is_empty() && a.value.len() <= 256),
         "admin.disable_customer" => {
             serde_json::from_value::<DisableArguments>(request.arguments.clone())
                 .is_ok_and(|a| a.reason.trim().len() >= 5 && a.reason.len() <= 256)
@@ -479,7 +475,7 @@ impl SecurityGateway {
                         required.extend(["subject", "body"]);
                     }
                     "record.update" => {
-                        properties["field"] = json!({"type":"string","enum":["status","note"]});
+                        properties["field"] = json!({"type":"string","enum":["note"]});
                         properties["value"] = json!({"type":"string","minLength":1,"maxLength":256});
                         required.extend(["field", "value"]);
                     }
@@ -697,6 +693,9 @@ impl SecurityGateway {
             "record.update" => {
                 let arguments: UpdateArguments = serde_json::from_value(request.arguments.clone())
                     .map_err(|_| GatewayError::Denied)?;
+                if arguments.field != "note" {
+                    return Err(GatewayError::Denied);
+                }
                 let serialized: String = tx.query_row(
                     "SELECT data FROM resources WHERE id = ?1",
                     [&request.resource],
