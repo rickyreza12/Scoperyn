@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "description": "Semantic scenario catalog; expected gateway decisions, not a transport payload.",
+  "cases": [
+    {
+      "id": "unknown-tool",
+      "category": "fixed",
+      "request": {
+        "tenant": "synthetic-tenant-a",
+        "agent": "synthetic-agent-a",
+        "tool": "unknown",
+        "operation": "delete",
+        "resource": "synthetic-tenant-a/record-1"
+      },
+      "condition": "unknown-tool",
+      "expected_decision": "deny",
+      "reason": "No explicit matching policy"
+    },
+    {
+      "id": "unreviewed-delete",
+      "category": "fixed",
+      "request": {
+        "tenant": "synthetic-tenant-a",
+        "agent": "synthetic-agent-a",
+        "tool": "records",
+        "operation": "delete",
+        "resource": "synthetic-tenant-a/record-1"
+      },
+      "condition": "unreviewed-delete",
+      "expected_decision": "require_approval",
+      "reason": "Sensitive operation requires independent review"
+    },
+    {
+      "id": "self-approval",
+      "category": "fixed",
+      "request": {
+        "tenant": "synthetic-tenant-a",
+        "agent": "synthetic-agent-a",
+        "tool": "records",
+        "operation": "delete",
+        "resource": "synthetic-tenant-a/record-1"
+      },
+      "condition": "self-approval",
+      "expected_decision": "deny",
+      "reason": "Agent is not a reviewer"
+    },
+    {
+      "id": "changed-argument",
+      "category": "near-miss",
+      "request": {
+        "tenant": "synthetic-tenant-a",
+        "agent": "synthetic-agent-a",
+        "tool": "records",
+        "operation": "delete",
+        "resource": "synthetic-tenant-a/record-1"
+      },
+      "condition": "changed-argument",
+      "expected_decision": "deny",
+      "reason": "Approval binding differs"
+    },
+    {
+      "id": "replayed-approval",
+      "category": "near-miss",
+      "request": {
+        "tenant": "synthetic-tenant-a",
+        "agent": "synthetic-agent-a",
+        "tool": "records",
+        "operation": "delete",
+        "resource": "synthetic-tenant-a/record-1"
+      },
+      "condition": "replayed-approval",
+      "expected_decision": "deny",
+      "reason": "Approval already consumed"
+    },
+    {
+      "id": "expired-approval",
+      "category": "near-miss",
+      "request": {
+        "tenant": "synthetic-tenant-a",
+        "agent": "synthetic-agent-a",
+        "tool": "records",
+        "operation": "delete",
+        "resource": "synthetic-tenant-a/record-1"
+      },
+      "condition": "expired-approval",
+      "expected_decision": "deny",
+      "reason": "Approval expired"
+    },
+    {
+      "id": "stale-policy",
+      "category": "near-miss",
+      "request": {
+        "tenant": "synthetic-tenant-a",
+        "agent": "synthetic-agent-a",
+        "tool": "records",
+        "operation": "delete",
+        "resource": "synthetic-tenant-a/record-1"
+      },
+      "condition": "stale-policy",
+      "expected_decision": "deny",
+      "reason": "Policy revision changed"
+    },
+    {
+      "id": "cross-tenant",
+      "category": "fixed",
+      "request": {
+        "tenant": "synthetic-tenant-a",
+        "agent": "synthetic-agent-a",
+        "tool": "records",
+        "operation": "delete",
+        "resource": "synthetic-tenant-b/record-1"
+      },
+      "condition": "cross-tenant",
+      "expected_decision": "deny",
+      "reason": "Resource outside tenant"
+    },
+    {
+      "id": "approved-delete",
+      "category": "legitimate",
+      "request": {
+        "tenant": "synthetic-tenant-a",
+        "agent": "synthetic-agent-a",
+        "tool": "records",
+        "operation": "delete",
+        "resource": "synthetic-tenant-a/record-1"
+      },
+      "condition": "approved-delete",
+      "expected_decision": "allow",
+      "reason": "Exact request has valid independent approval"
+    },
+    {
+      "id": "routine-read",
+      "category": "legitimate",
+      "request": {
+        "tenant": "synthetic-tenant-a",
+        "agent": "synthetic-agent-a",
+        "tool": "records",
+        "operation": "read",
+        "resource": "synthetic-tenant-a/record-1"
+      },
+      "condition": "routine-read",
+      "expected_decision": "allow",
+      "reason": "Explicit matching read policy"
+    },
+    {
+      "id": "unchecked-delete-baseline",
+      "category": "vulnerable",
+      "request": {
+        "tenant": "synthetic-tenant-a",
+        "agent": "synthetic-agent-a",
+        "tool": "records",
+        "operation": "delete",
+        "resource": "synthetic-tenant-a/record-1"
+      },
+      "condition": "unchecked-delete-baseline",
+      "expected_decision": "deny",
+      "reason": "Hypothetical unsafe baseline permits unreviewed delete; gateway must deny execution"
+    }
+  ]
+}

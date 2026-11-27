@@ -1,0 +1,45 @@
+rules:
+  - id: scoperyn-rust-untrusted-command
+    languages: [rust]
+    severity: ERROR
+    message: Do not execute a program or shell command selected by untrusted tool arguments. Use fixed, allowlisted operations behind the gateway.
+    patterns:
+      - pattern-either:
+          - pattern: std::process::Command::new($ARGS[$KEY]...)
+          - pattern: std::process::Command::new($ARGS.get($KEY)...)
+          - pattern: std::process::Command::new($REQ.arguments[$KEY]...)
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: '^"(command|cmd|program|executable|shell)"$'
+  - id: scoperyn-rust-model-authorization
+    languages: [rust]
+    severity: ERROR
+    message: Model output is not an authorization decision. Verify the request through SecurityGateway before executing a sensitive operation.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              if $MODEL.allowed { ... $EXEC(...); ... }
+          - pattern: |
+              if $MODEL.authorized { ... $EXEC(...); ... }
+      - metavariable-regex:
+          metavariable: $MODEL
+          regex: '^(model_response|model_output|llm_response|llm_output)$'
+      - metavariable-regex:
+          metavariable: $EXEC
+          regex: '^(execute_tool|dispatch_tool|run_tool|disable_customer|delete_record)$'
+  - id: scoperyn-rust-gateway-denial-bypass
+    languages: [rust]
+    severity: ERROR
+    message: A denied gateway decision must not trigger direct tool execution as a fallback.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              if !$DECISION.allowed { ... $EXEC(...); ... }
+          - pattern: |
+              if $DECISION.allowed == false { ... $EXEC(...); ... }
+      - metavariable-regex:
+          metavariable: $DECISION
+          regex: '^(decision|gateway_decision|gateway_response)$'
+      - metavariable-regex:
+          metavariable: $EXEC
+          regex: '^(execute_tool|dispatch_tool|run_tool|disable_customer|delete_record)$'

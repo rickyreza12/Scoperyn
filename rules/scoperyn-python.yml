@@ -1,0 +1,31 @@
+rules:
+  - id: scoperyn-model-authorization
+    languages: [python]
+    severity: ERROR
+    message: Model output must not determine authorization.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              if $MODEL.invoke(...):
+                  ...
+                  $CLIENT.execute(...)
+          - pattern: |
+              if $MODEL.predict(...):
+                  ...
+                  $CLIENT.execute(...)
+  - id: scoperyn-direct-sensitive-operation
+    languages: [python]
+    severity: WARNING
+    message: Route sensitive operations through the gateway or verify an independent authorization guard.
+    pattern-either:
+      - pattern: delete_user(...)
+      - pattern: transfer_funds(...)
+  - id: scoperyn-insecure-execution
+    languages: [python]
+    severity: ERROR
+    message: Avoid dynamic code evaluation or shell execution with untrusted arguments.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+      - pattern: os.system(...)
+      - pattern: subprocess.$METHOD(..., shell=True, ...)

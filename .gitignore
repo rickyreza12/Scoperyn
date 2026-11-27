@@ -1,0 +1,7 @@
+/target
+__pycache__/
+*.py[cod]
+.env
+scoperyn.db
+scoperyn.db-shm
+scoperyn.db-wal
